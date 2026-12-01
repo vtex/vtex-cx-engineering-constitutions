@@ -10,11 +10,17 @@ project layer, not here.
 ### Version Control and Review
 All code MUST enter the main branch through a pull request. A merge MUST require
 at least one approved review and a green CI run. Direct pushes to the main branch
-MUST be blocked via platform branch protection.
+MUST be blocked via platform branch protection. Pull requests MUST stay below
+2,000 changed lines (additions plus deletions), excluding machine-generated
+artifacts; larger changes MUST be split into smaller, reviewable pull requests
+(stacked or sequential), each leaving the main branch in a working state.
 
 Rationale: the policy is only real when enforced by the platform, not by trust.
 Peer review and a protected main branch keep history auditable and prevent
-unreviewed changes from reaching production.
+unreviewed changes from reaching production. Keeping pull requests under 2,000
+changed lines preserves both human and automated review quality, avoids silent
+skips from diff-size limits, reduces merge conflicts, and makes regressions
+easier to isolate and revert.
 
 
 ### Security and Secrets

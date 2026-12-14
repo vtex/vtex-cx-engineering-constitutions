@@ -49,7 +49,7 @@ Run only the checks whose trigger appears in the diff:
 | **Outbound HTTP / REST propagation** | Timeout configuration (`HIGH`); validation of targets built from external or stored input, including loopback, link-local, private, and metadata addresses (`CRITICAL`); the retry policy — which failures are retried, attempt bound, backoff, idempotency or dedup key, and handling of exhausted attempts (`HIGH`/`CRITICAL`) | `Fail Gracefully and Predictably` / `Never Trust the Client` / `Bounded Retry Over REST` | `HIGH` / `CRITICAL` |
 | **Worker / queue consumer** | What the consumer trusts from the payload versus what it re-reads from the database, and how it behaves on redelivery | `Explicit, Scoped Authorization` / `Never Trust the Client` | `CRITICAL` / `HIGH` |
 | **Error-tracking call** | Which identifiers are attached (`HIGH` when the required set is incomplete) and whether any personal data is attached (`CRITICAL`) | `Diagnosable Errors` | `CRITICAL` / `HIGH` |
-| **Schema / model change** | Migration presence, indexes on hot scope/filter paths, and compatibility with the live version across deploy and rollback | `Backward-Compatible Data Evolution` / `Scalability and Peak Load` | `HIGH` / `CRITICAL` |
+| **Schema / model change** | Migration presence, indexes on hot scope/filter paths, non-blocking/concurrent index operations on existing tables, and compatibility with the live version across deploy and rollback | `Backward-Compatible Data Evolution` / `Scalability and Peak Load` | `HIGH` / `CRITICAL` |
 | **Thresholds / timeouts / limits** | Literals carrying domain or operational meaning, and side effects hidden behind innocuous calls | `Explicit Over Clever` | `MEDIUM` |
 
 ---

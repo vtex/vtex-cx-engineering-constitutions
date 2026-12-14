@@ -140,12 +140,18 @@ version so a rollout can be safely rolled back without data loss or downtime.
 Destructive schema changes — such as dropping, renaming, or tightening a column
 still read or written by live instances — MUST follow an expand-and-contract
 sequence across separate deployments unless downtime is explicitly approved in
-the engineering spec.
+the engineering spec. Adding or removing indexes on existing tables MUST be
+performed using non-blocking (online/concurrent) operations so that live reads
+and writes are not locked during deployment, unless downtime is explicitly
+approved in the engineering spec; newly created tables introduced in the same
+migration with no live traffic are exempt.
 
 Rationale: application instances and database migrations rarely switch atomically
-during deploys or rollbacks. Keeping every schema step compatible with the
-previous running version ensures a bad release can be reverted immediately
-without breaking production traffic.
+during deploys or rollbacks, and blocking index operations on live tables can
+stall production traffic and trigger cascading timeouts. Keeping every schema
+step compatible with the previous running version and non-blocking on existing
+tables ensures a deploy can run safely online and a bad release can be reverted
+immediately without breaking production traffic.
 
 ### Diagnosable Errors
 Every error reported to an error-tracking system MUST carry enough context to be

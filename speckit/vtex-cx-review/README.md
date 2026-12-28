@@ -83,6 +83,7 @@ Mapa atual das lentes:
 
 - **`lenses/core.md` (`base-constitution.md`)**: auditoria do `git diff` para
   `Contained Changes`, `No Silent Divergence`, `Specification Traceability`,
+  `Shared Behavior Changes Are Contained`, `Amended Specs Are Revalidated`,
   `Versioned Contracts`, `Changelog Maintenance`, `Security and Secrets`,
   `Observability`, heurísticas de diff para `Proportional Design` e `Code
   Clarity and Language`, procedimento FIIR de integridade de ramos e detecção de
@@ -91,7 +92,7 @@ Mapa atual das lentes:
   Pass*, *Cross-Scope Pass* e *Entry-Point Performance*, gatilhos condicionais e
   matriz de testes cobrindo `Never Trust the Client`, `Explicit, Scoped
   Authorization`, `Fail Gracefully and Predictably`, `Bounded Retry Over REST`, `Scalability and
-  Peak Load`, `Backward-Compatible Data Evolution`, `Diagnosable Errors`, `Tests
+  Peak Load`, `Queries Are Designed With Their Indexes`, `Backward-Compatible Data Evolution`, `Diagnosable Errors`, `Tests
   Exercise Flows` e `Explicit Over Clever`.
 - **`lenses/frontend.md` (`frontend/` + `frontend-platform/`)**: tabelas de
   *Client Trust Pass* (`Client Trust Boundary`), *Async State & Boundaries*

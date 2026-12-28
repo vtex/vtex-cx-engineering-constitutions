@@ -112,7 +112,7 @@ Never judge a diff from patch hunks alone:
 
 1. Read `SPEC` (`spec.md`) — and `PLAN` (`plan.md`) + `TASKS` (`tasks.md`) when present — extracting:
    - Inherited binding decisions (or `Origin Without Product Spec` acceptance criteria),
-   - `## Contracts`, `## Data Model and Migrations`, `## Non-Functional Requirements` (Peak Load, Observability, Failure Handling, Security and Authorization), `## Test Strategy` (`Stubbed at the boundary`), `## Rollout and Rollback`, and `## Constitution Alignment`.
+   - `## Contracts`, `## Data Model and Migrations`, `## Data Access`, `## Non-Functional Requirements` (Peak Load, Observability, Failure Handling, Security and Authorization), `## Test Strategy` (`Stubbed at the boundary`), `## Rollout and Rollback`, and `## Constitution Alignment`.
 2. Inspect the exact patch with `git diff <GIT.merge_base>` (when `merge_base` exists) plus `git diff` / `git diff --cached` for uncommitted changes.
 3. Read **in full** every file in `GIT.code_changed_files` (existing/modified/untracked). Files in `GIT.deleted_code_files` no longer exist in the working tree: inspect them through the patch only, checking whether the removal drops a guard, permission, test, or contract still relied upon.
 4. Read **1–3 sibling files** in each touched module/package to anchor local conventions: the actual ownership/scope field (`project`, `account`, `organization`, `store`, `tenant`), permission classes/decorators, service/adapter structure, state stores, and test base helpers. Never assume identifiers from another repository or framework.

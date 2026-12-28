@@ -123,6 +123,8 @@ If the constitution does not exist, stop and tell the user to run the `setup-eng
 
 The text the user typed after `__SPECKIT_COMMAND_SPECIFY__` in the triggering message **is** the feature description. Assume you always have it available in this conversation even if `$ARGUMENTS` appears literally below. Do not ask the user to repeat it unless they provided an empty command.
 
+If the user asks to change a spec that already exists, follow `## Amending an Existing Spec` instead of the steps below.
+
 Given that feature description, and only after Gates 0 and 1 have passed, do this:
 
 1. **Generate a concise short name** (2-4 words) for the feature:
@@ -172,6 +174,8 @@ Given that feature description, and only after Gates 0 and 1 have passed, do thi
 
 5. **Survey the codebase before writing.** An engineering spec that does not know what already exists is a guess. Inspect this repository for what the feature touches: the modules, endpoints, models, events, jobs or components involved, the layering the constitution mandates, the existing test seams, and the nearest analogous feature already implemented. Name real paths. If the repository has an agent context file (`AGENTS.md`, `CLAUDE.md` or equivalent), read it.
 
+   **Trace the queries.** When the feature touches persisted data, find every query it adds or changes, and the index definitions of the collections or tables involved. Include existing queries whose filter, sort order, pagination or join changes as a consequence of a new requirement or of an inherited decision: an architecture decision that defines an ordering changes every query that must return that order. For each one, compare the full sort order with the existing indexes field by field. Prefer reusing an existing index, then extending or replacing one, and propose a new index only when neither works. Do not assume an index exists because the filter field is indexed, and do not invent a production volume: when you cannot measure it, ask for it or record it as a deferred verification with an owner, due before production.
+
 6. Follow this execution flow:
 
    1. Parse the feature description from the user input.
@@ -183,10 +187,10 @@ Given that feature description, and only after Gates 0 and 1 have passed, do thi
    4. Fill `## Current State` from the survey in step 5, with real paths.
    5. Fill `## Technical Approach`: components affected, the flow through this service, and the alternatives you rejected with the reason.
    6. Fill `## Contracts` for every public interface added or changed, with its SemVer impact and whether it is backward compatible or ships a deprecation path.
-   7. Fill `## Data Model and Migrations` when the feature persists state, including whether the previously deployed version still works against the new schema.
+   7. Fill `## Data Model and Migrations` when the feature persists state, including whether the previously deployed version still works against the new schema. Fill `## Data Access` with one row per query added or changed, from the trace in step 5, even when no entity or schema changes.
    8. Fill `## Non-Functional Requirements`: peak load as a peak with its window, the observability contract, failure handling and retry policy, and the trust boundary and authorization checks.
    9. Fill `## Test Strategy` by mapping each criterion to the test in this repository that proves it. With a Product Spec, these are the **inherited** success criteria: do not invent new ones and do not restate them as if they were yours. Without a Product Spec, these are the acceptance criteria of `## Origin Without Product Spec`; for a fix, include the test that reproduces the bug.
-   10. Fill `## Rollout and Rollback`.
+   10. Fill `## Rollout and Rollback`, naming every existing behavior that changes for consumers outside this feature and what contains it. A feature flag contains only what it gates.
    11. Fill `## Constitution Alignment` with a row for every principle this feature touches, and an explicit justification for any departure.
    12. Fill `## Implementation Decisions` with the technical decisions that contradict nothing inherited.
    13. Fill `## Divergences` — `none`, or the amendment link if the Divergence Rule below was triggered. Without a Product Spec there is nothing to diverge from: remove the section.
@@ -230,7 +234,11 @@ Given that feature description, and only after Gates 0 and 1 have passed, do thi
       - [ ] Every changed public interface appears in Contracts with its SemVer impact
       - [ ] Backward compatibility or a deprecation path is stated for each breaking change
       - [ ] Data model and migration reversibility are covered, or the feature persists nothing
-      - [ ] Peak load is declared as a peak, with its window
+      - [ ] Every query added or changed has a row in Data Access, including existing queries whose filter, sort order or pagination changes
+      - [ ] Each declared index serves the filter and the full sort order, tiebreakers included, or the exception is justified
+      - [ ] Each new index states why no existing one could be reused or extended, and its cost; indexes left redundant are listed for later removal
+      - [ ] Each query states the largest scope it reaches in production and the source of that number
+      - [ ] Peak load is declared as a peak, with its window, and covers the existing flows this feature changes
       - [ ] Observability states what is logged, with which context, and which correlation identifier
       - [ ] Failure handling states timeouts, retriable failures, bounds and idempotency
       - [ ] The trust boundary and the server-side authorization check are identified
@@ -240,7 +248,10 @@ Given that feature description, and only after Gates 0 and 1 have passed, do thi
       - [ ] Every success or acceptance criterion maps to a test in this repository
       - [ ] Flow coverage covers complete use cases, not only isolated methods
       - [ ] Failure paths are covered, not only the success path
+      - [ ] Each query in Data Access has a test that fails when it examines more records than declared
       - [ ] Rollout and rollback are described, and rollback is safe
+      - [ ] Shared behavior changed outside the feature is named, with its own containment
+      - [ ] Every deferred verification has an owner and a due point
 
       ## Constitution
 
@@ -317,6 +328,15 @@ If, while writing the spec, a technical need contradicts something inherited —
 5. When the amendment is approved and produces a new tag, update `Pinned version` to it.
 
 A technical difference that contradicts nothing inherited is **not** a divergence. It is an implementation decision, and it belongs in `## Implementation Decisions`.
+
+## Amending an Existing Spec
+
+When the user asks to change a spec that already exists, update that spec in place instead of creating a new feature directory. Gates 0 and 1 still apply, and any new or updated pinned reference is resolved again. Then:
+
+1. State what the amendment changes, and repeat the codebase survey of step 5 for it, including the query trace.
+2. Update every section the change affects. Keep sections that still apply: removing one because the amendment does not mention it is a defect.
+3. In `checklists/requirements.md`, uncheck every item the amendment touches, record the amendment date in Notes, and run the validation of step 8 again. A mark from before the amendment is not evidence.
+4. If `plan.md`, `data-model.md` or `tasks.md` exist, tell the user which parts are now stale and that `__SPECKIT_COMMAND_PLAN__` and `__SPECKIT_COMMAND_TASKS__` must run again before implementation continues.
 
 ## Mandatory Post-Execution Hooks
 

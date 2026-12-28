@@ -127,13 +127,40 @@
 
 **Migrations**: [schema changes, backfill strategy, and whether the previous deployed version still works against the new schema]
 
+## Data Access
+
+<!--
+  One row per query this feature adds OR changes, even when no entity or schema
+  changes. Changing only the filter, sort order, pagination cursor or join of an
+  existing query is a changed query. Write the sort order in full, including
+  tiebreakers, and compare it with the index column by column: the index must
+  serve the filter and the sort together. A page limit does not bound the work.
+  Largest scope is the worst case in production (for example the longest
+  history of a single contact), with where the number came from.
+  Lookups by a unique key and collections bounded by design need no row.
+  Remove this section only when no other query is added or changed.
+-->
+
+| Query (path) | New / changed | Filter | Full sort order | Page limit | Index that serves it | Largest scope + source | Max records examined |
+|--------------|---------------|--------|-----------------|------------|----------------------|------------------------|----------------------|
+| [path and function] | [new, or before → after] | [fields] | [fields and direction] | [limit] | [reused / extended / new — fields in order] | [volume — how it was measured] | [bound] |
+
+**New indexes**: [none | each new index, why no existing index could be reused or extended, and its cost on writes and memory]
+
+**Indexes to remove**: [none | each index made redundant or unused by this change, how its lack of use is confirmed, and the later deployment that removes it]
+
+**Index readiness**: [how each new index is confirmed built before the query that needs it serves traffic, or none]
+
+**Queries not served by an index**: [none | the query, its worst-case cost, and the limit that contains it]
+
 ## Non-Functional Requirements
 
 ### Peak Load
 
 <!--
   Stated as peak, not average — required by the backend constitution. Include
-  the window it refers to (for example a seasonal sales peak).
+  the window it refers to (for example a seasonal sales peak). Cover the
+  existing flows this feature changes, not only the ones it adds.
 -->
 
 [expected peak, with unit and window]
@@ -144,7 +171,7 @@
 
 ### Failure Handling
 
-[How each external dependency can fail, the explicit timeout used, what the caller sees on failure, and the retry policy where data is propagated to another service: which failures are retriable, max attempts, backoff, and what keeps the operation idempotent.]
+[How each external dependency can fail, the explicit timeout used, whether it also stops the operation on the database server, what the caller sees on failure, and the retry policy where data is propagated to another service: which failures are retriable, max attempts, backoff, and what keeps the operation idempotent.]
 
 ### Security and Authorization
 
@@ -172,6 +199,8 @@
 ## Rollout and Rollback
 
 [Deployment order across repositories if it matters, any feature flag or staged enablement, how the change is rolled back, and what makes the previous version still viable after rollback.]
+
+**Shared behavior changed**: [none | each existing behavior that changes for consumers outside this feature, and the separate switch or gradual rollout that contains it. The feature flag counts only if it gates that behavior too.]
 
 ## Constitution Alignment
 
@@ -210,7 +239,9 @@
 
 <!--
   Maximum 3 markers. Anything blocking the plan should be resolved before
-  moving on.
+  moving on. A verification deferred past the spec names its owner and when it
+  is due; if it can affect production behavior, it is due before production.
 -->
 
 - [NEEDS CLARIFICATION: specific question]
+- [deferred verification] — owner: [name], due: [before which step]

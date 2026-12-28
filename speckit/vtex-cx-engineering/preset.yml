@@ -3,7 +3,7 @@ schema_version: "1.0"
 preset:
   id: "vtex-cx-engineering"
   name: "VTEX CX Engineering SDD"
-  version: "1.2.0"
+  version: "1.3.0"
   description: >-
     Turns /speckit.specify into the Engineering Spec of the VTEX CX Golden Path:
     it inherits from exactly one Product Spec pinned by commit/tag, or opens with
@@ -32,7 +32,7 @@ provides:
       name: "plan-template"
       file: "templates/plan-additions.md"
       strategy: "append"
-      description: "Adds inheritance, peak load, observability and rollout to the core plan template"
+      description: "Adds inheritance, peak load, query verification, observability and rollout to the core plan template"
 
 tags:
   - "vtex-cx"

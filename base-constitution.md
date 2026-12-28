@@ -188,6 +188,38 @@ truth, a silent code deviation makes intent and implementation drift apart with
 no audit trail. Forcing divergences through amendments keeps the spec
 authoritative and every decision traceable back to an agreed change.
 
+### Amended Specs Are Revalidated
+When an engineering spec is amended, every section, derived artifact, and check
+the amendment affects MUST be redone against the amended text before
+implementation continues. A checklist, plan, or approval recorded before the
+amendment MUST NOT count as evidence for what the amendment changed. An
+amendment MUST NOT drop a section that still applies to the change, and every
+pinned reference it adds or updates MUST resolve to a version that contains the
+referenced document.
+
+A verification deferred in a spec, a plan, or a constitution MUST name an owner
+and the point by which it is resolved. When the answer can affect production
+behavior, it MUST be resolved before the change reaches production.
+
+Rationale: the riskiest design decision is often the one that arrives late,
+after the analysis was already done. A checklist that stays green through a
+redesign certifies a design that no longer exists, and an open verification
+nobody owns reaches production as an assumption.
+
+### Shared Behavior Changes Are Contained
+An engineering spec MUST identify every existing behavior the change alters for
+consumers outside the feature that motivated it, such as a shared query,
+component, module, or default. A flag that gates the feature MUST NOT be
+presented as containment for a shared change it does not gate. When the failure
+of a shared change could degrade those other consumers, the change MUST have its
+own switch or a gradual rollout, unless the spec records why neither is feasible
+and how the change is reverted.
+
+Rationale: a feature enabled for a few can still ship a change that reaches
+everyone. Naming what is shared exposes the real blast radius while the design
+is still cheap to change, and separate containment lets a bad shared change be
+stopped before every consumer feels it.
+
 ### Commit Messages
 Commits MUST follow Conventional Commits format: `<type>: <description>`.
 Allowed types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. The

@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "vtex-cx-review"
   name: "VTEX CX Adversarial Code Review"
-  version: "0.1.0"
+  version: "0.2.0"
   description: >-
     Adversarial post-convergence code review for the VTEX CX Golden Path.
     Audits the actual git diff against the repository constitution, a

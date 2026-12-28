@@ -72,6 +72,10 @@ decorator.
 Every external dependency will eventually fail: networks fluctuate, databases
 reach connection limits, and third-party APIs go down without warning. Calls to
 external dependencies MUST have explicit timeouts and MUST NOT block indefinitely.
+A timeout on a database operation MUST also bound its execution on the database
+server, so that an operation the caller abandoned does not keep running. A
+liveness check MUST NOT depend on an external dependency: a slow or unavailable
+dependency MUST NOT cause the process to be restarted.
 Multi-step writes that must succeed or fail together MUST run atomically so a
 partial failure cannot leave persisted state inconsistent or trigger premature
 external side effects. Failures MUST be handled explicitly and surfaced as
@@ -81,7 +85,10 @@ internal details.
 Rationale: failure is a certainty, not an edge case. Timeouts, atomic writes,
 and predictable error boundaries keep partial outages contained and observable
 instead of letting a failing dependency corrupt state, take down the system, or
-expose internals to callers.
+expose internals to callers. A timeout enforced only by the caller hides the
+problem from the caller while each retry adds another running operation to the
+database, and restarting healthy processes because a dependency is slow adds a
+wave of reconnections to it.
 
 ### Bounded Retry Over REST
 When data is propagated between services over a REST call, a failure in that
@@ -112,11 +119,12 @@ Every service MUST be stateless so that it can scale horizontally: state that
 outlives a single request MUST NOT be kept in process memory or on local disk,
 and MUST live in an external store shared by all instances. The peak load a
 service is expected to sustain MUST be declared in its engineering spec, stated
-as peak and not as average.
+as peak and not as average, and MUST cover the existing flows the change alters,
+not only the flows it adds.
 
 Collection queries and list endpoints MUST be bounded through pagination or
-explicit caps and indexed on hot scope and filter paths; N+1 query loops and
-spawning OS processes inside request handlers MUST NOT be introduced.
+explicit caps and indexed on hot scope, filter, and sort paths; N+1 query loops
+and spawning OS processes inside request handlers MUST NOT be introduced.
 Long-running bulk imports, synchronizations, or fan-out work SHOULD execute
 asynchronously and idempotently rather than blocking request handling. Shared
 cache keys for scoped data MUST include the scope identifier (and actor
@@ -133,6 +141,45 @@ queries, background offloading, and scope-isolated caches are what allow those
 instances to sustain the declared peak without exhausting connections, leaking
 cached data across tenants, or serving stale state.
 
+### Queries Are Designed With Their Indexes
+Every query added or changed against a persistent store MUST be declared in the
+engineering spec with its filter, its complete sort order including tiebreakers,
+its result bound, the index that serves it, and the data volume of the largest
+single scope it can reach in production. A change to only the filter, the sort
+order, the pagination cursor, or a join is a changed query. The volume MUST be
+the worst case and not the average, and MUST state its source; when it is
+unknown, it MUST be measured before the query reaches production.
+
+The index MUST serve the filter and the sort order together, so that the work
+done is proportional to the page returned and not to everything stored for that
+scope. A limit on the records returned MUST NOT be accepted as proof that the
+work is bounded. A query that cannot meet this MUST be justified in the
+engineering spec with its worst-case cost and the limit that contains it.
+Lookups by a unique key, and collections whose size is bounded by design, are
+exempt from this principle.
+
+An existing index that serves the query MUST be reused, and extending or
+replacing an existing index MUST be considered before adding a new one. A new
+index MUST be justified in the engineering spec with its cost on writes and
+memory. An index made redundant by the change, or no longer used by any query,
+MUST be removed in a later deployment, after its lack of use in production is
+confirmed.
+
+Every declared query MUST have a test that runs on the real database engine
+inside the test harness, with more records in scope than one page returns, and
+that fails when the records examined exceed the declared bound.
+
+Rationale: a query that returns twenty records can read a hundred thousand to
+find them, and nothing in its result reveals it. Changing the order of an
+existing query silently invalidates the index that served it, and the cost
+appears only in the largest scopes, where a few slow queries can exhaust a
+database every other scope depends on. Declaring the query beside its index
+exposes the mismatch in the spec, and a test on records examined keeps it from
+coming back. Indexes are not free either: each one adds work to writes, competes
+with data for memory, and gives the database one more plan to choose wrongly.
+Removing one only in a later deployment keeps the previous version safe to roll
+back to.
+
 ### Backward-Compatible Data Evolution
 Schema changes and data migrations MUST be committed with the code that requires
 them and MUST remain backward-compatible with the currently deployed application
@@ -146,12 +193,19 @@ and writes are not locked during deployment, unless downtime is explicitly
 approved in the engineering spec; newly created tables introduced in the same
 migration with no live traffic are exempt.
 
+An index a query depends on MUST be fully built before that query serves
+production traffic. When an index build exceeds a startup or deployment limit,
+the queries the release adds or changes on that collection MUST be reverified
+against its real volume before the limit is raised.
+
 Rationale: application instances and database migrations rarely switch atomically
 during deploys or rollbacks, and blocking index operations on live tables can
 stall production traffic and trigger cascading timeouts. Keeping every schema
 step compatible with the previous running version and non-blocking on existing
 tables ensures a deploy can run safely online and a bad release can be reverted
-immediately without breaking production traffic.
+immediately without breaking production traffic. A slow index build is also
+evidence of a large collection, where any query without a suitable index is
+expensive; raising the limit alone lets that query through.
 
 ### Diagnosable Errors
 Every error reported to an error-tracking system MUST carry enough context to be

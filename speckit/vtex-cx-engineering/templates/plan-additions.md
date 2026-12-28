@@ -41,6 +41,23 @@
 - Declared peak: [value from spec.md]
 - How this plan sustains it: [capacity decisions, statelessness, external state]
 - How it is verified: [load test, staged rollout measurement, or the check used]
+- Existing flows this feature changes: [none | which ones, and how each is verified under the declared peak]
+
+## Query Verification Plan
+
+<!--
+  Covers every row of Data Access in spec.md, changed queries included, not only
+  new ones. If data-model.md lists indexes or defines an ordering, it MUST match
+  those rows: each ordering names the index that serves it. A query discovered
+  while planning goes back into spec.md first. Remove this section when the spec
+  has no Data Access section.
+-->
+
+| Query (from spec.md) | Test that asserts records examined | Data volume used in the test | Check in production |
+|----------------------|------------------------------------|------------------------------|---------------------|
+| [query] | [test path] | [records in scope, above one page] | [query plan inspected, and when] |
+
+- Index order in the delivery: [when each index is built and confirmed, before the query that needs it]
 
 ## Observability Plan
 
@@ -56,6 +73,7 @@
 ## Rollout and Rollback Plan
 
 - Rollout: [staged enablement, flag, or direct deploy, and in which order]
+- Shared behavior containment: [none | the switch or gradual rollout for each shared behavior listed in spec.md]
 - Backward compatibility window: [how the previous deployed version keeps working]
 - Rollback: [the exact step to undo this, and what makes it safe]
 - Migration reversibility: [whether schema changes survive a rollback]

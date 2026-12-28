@@ -21,8 +21,8 @@ que é o mecanismo do Spec Kit para redefinir comando e template juntos.
 | Arquivo | Estratégia | Efeito |
 |---------|-----------|--------|
 | `commands/speckit.specify.md` | replace | Gate de origem (Product Spec fixada ou ausência declarada), constitution como entrada vinculante e checklist de conformidade de engenharia |
-| `templates/spec-template.md` | replace | Seção de herança ou de origem sem Product Spec + seções técnicas: escopo no repo, estado atual, abordagem, contratos, dados e migrações, carga de pico, observabilidade, testes, rollout, alinhamento com a constitution e divergências |
-| `templates/plan-additions.md` | append | Acrescenta herança, sequência de entrega, plano de carga de pico, observabilidade, rollout e gate de divergência ao `plan-template` oficial — sem manter cópia dele |
+| `templates/spec-template.md` | replace | Seção de herança ou de origem sem Product Spec + seções técnicas: escopo no repo, estado atual, abordagem, contratos, dados e migrações, consultas e índices, carga de pico, observabilidade, testes, rollout, alinhamento com a constitution e divergências |
+| `templates/plan-additions.md` | append | Acrescenta herança, sequência de entrega, plano de carga de pico, verificação de consultas, observabilidade, rollout e gate de divergência ao `plan-template` oficial — sem manter cópia dele |
 
 O `append` no plano é deliberado: o template oficial continua sendo a base, então
 um upgrade do Spec Kit não exige reconciliar um fork nosso.
@@ -59,6 +59,14 @@ continua sendo bloqueio, não ausência.
 
 Os dois caminhos de origem valem tanto para o SDD Full quanto para o SDD Lite; o
 ciclo continua sendo escolhido pela complexidade.
+
+## Emenda de uma spec existente
+
+Quando a spec já existe, o comando a atualiza no lugar. Ele refaz o levantamento
+do que mudou, preserva as seções que ainda se aplicam, desmarca e revalida os
+itens afetados do checklist e avisa quais partes de `plan.md`, `data-model.md` e
+`tasks.md` ficaram desatualizadas. Um checklist marcado antes da emenda não vale
+como evidência do desenho novo.
 
 ## Instalação num repositório
 

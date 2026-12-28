@@ -11,6 +11,8 @@ Operationalizes `base-constitution.md` against the **actual git diff**. This len
 | `Contained Changes` | Diff `GIT.code_changed_files` against the touch-points in `spec.md`, `plan.md`, and `tasks.md`. Flag drive-by refactors, renames, formatting churn, or unrequested edits. | `MEDIUM` (`HIGH` if runtime behavior changes) |
 | `No Silent Divergence` | When `spec.md` pins a Product Spec, verify code does not contradict or work around an inherited binding decision, scope boundary, or success criterion without a linked amendment. | `CRITICAL` |
 | `Specification Traceability` | Verify rollout/rollback guards, feature flags, and backward-compatibility obligations declared in `spec.md` / `plan.md` exist in code. | `HIGH` |
+| `Shared Behavior Changes Are Contained` | For each changed function, query, component, or default that existing flows also use, find its callers outside the feature. Check that `spec.md` names the change and that the switch or gradual rollout gates that path, not only the feature. | `HIGH` |
+| `Amended Specs Are Revalidated` | Use the git history of the feature's `specs/` directory: when `spec.md` changed after `plan.md` or the checklist was last validated, check that both reflect the change, that no applicable section was dropped, and that no deferred verification affecting production is still open. | `HIGH` |
 
 ## 2. Public Contracts, Secrets & Telemetry Audit
 
